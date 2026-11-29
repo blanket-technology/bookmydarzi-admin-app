@@ -63,7 +63,7 @@ export default function DrawerLayout() {
           <Drawer.Screen name="orders" options={{ title: 'Orders' }} />
           <Drawer.Screen name="reviews/index" options={{ title: 'Reviews' }} />
           <Drawer.Screen name="payments/index" options={{ title: 'Payments' }} />
-          <Drawer.Screen name="broadcasts/index" options={{ title: 'Broadcasts' }} />
+          <Drawer.Screen name="broadcasts/index" options={{ title: 'New Orders' }} />
           <Drawer.Screen name="pickups/index" options={{ title: 'Pickups' }} />
           <Drawer.Screen name="deliveries/index" options={{ title: 'Deliveries' }} />
           {/* These three were fully built (see src/features/returns,

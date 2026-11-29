@@ -82,7 +82,7 @@ export default function BridgePayoutsScreen() {
 
   return (
     <View className="flex-1" style={{ backgroundColor: colors.background }}>
-      <Header title="Bridge Payouts" subtitle="Leg rates & payout tracking" />
+      <Header title="Bridge Payouts" subtitle="Per-trip rates & payout tracking" />
       <View className="px-5 flex-1 w-full self-center" style={{ maxWidth: contentMaxWidth }}>
         <View className="flex-row mb-3 p-1 rounded-2xl self-start" style={{ backgroundColor: colors.surface, gap: 4 }}>
           {(['payouts', 'rates'] as const).map((t) => (
@@ -96,7 +96,7 @@ export default function BridgePayoutsScreen() {
                 className="text-sm font-semibold"
                 style={{ color: tab === t ? '#fff' : colors.textSecondary }}
               >
-                {t === 'payouts' ? 'Payouts' : 'Leg Rates'}
+                {t === 'payouts' ? 'Payouts' : 'Trip Rates'}
               </Text>
             </Pressable>
           ))}

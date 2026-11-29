@@ -64,8 +64,8 @@ export function BridgeLegRatesPanel() {
   const handleDelete = (rateId: number) => {
     if (deleteMutation.isPending) return;
     Alert.alert(
-      'Remove leg rate?',
-      'Earnings for this employee will fall back to the default leg rate.',
+      'Remove this rate?',
+      'This employee will be paid the standard rate per trip.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -84,7 +84,7 @@ export function BridgeLegRatesPanel() {
     <ScrollView showsVerticalScrollIndicator={false}>
       <View className="rounded-3xl p-4 mb-4 border" style={{ backgroundColor: colors.card, borderColor: colors.border }}>
         <Text className="text-sm font-bold mb-3" style={{ color: colors.text }}>
-          Set Leg Rate
+          Set Trip Rate
         </Text>
 
         <Text className="text-xs font-semibold mb-1.5" style={{ color: colors.textSecondary }}>
@@ -114,7 +114,7 @@ export function BridgeLegRatesPanel() {
         </ScrollView>
 
         <Text className="text-xs font-semibold mb-1.5" style={{ color: colors.textSecondary }}>
-          Leg type (optional - blank applies to all)
+          Trip type (optional, leave blank to apply to all trips)
         </Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-3">
           <View className="flex-row" style={{ gap: 8 }}>
@@ -127,7 +127,7 @@ export function BridgeLegRatesPanel() {
               }}
             >
               <Text className="text-xs font-semibold" style={{ color: legType === '' ? '#fff' : colors.text }}>
-                All legs
+                All trips
               </Text>
             </Pressable>
             {LEG_TYPES.map((lt) => (
@@ -163,7 +163,7 @@ export function BridgeLegRatesPanel() {
         <Loader />
       ) : (rates ?? []).length === 0 ? (
         <Text className="text-sm text-center py-8" style={{ color: colors.textMuted }}>
-          No custom rates set - payouts use the platform default rate per leg.
+          No custom rates set. Payouts use the standard rate per trip.
         </Text>
       ) : (
         (rates ?? []).map((r) => (
@@ -177,7 +177,7 @@ export function BridgeLegRatesPanel() {
                 {r.employee_name ?? `#${r.employee_id}`}
               </Text>
               <Text className="text-xs mt-0.5" style={{ color: colors.textMuted }}>
-                {r.leg_type ? LEG_TYPE_LABELS[r.leg_type] : 'All legs'}
+                {r.leg_type ? LEG_TYPE_LABELS[r.leg_type] : 'All trips'}
               </Text>
             </View>
             <Text className="text-sm font-bold mr-3" style={{ color: colors.text }}>

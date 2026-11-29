@@ -11,6 +11,46 @@ import type { AuditLogItem } from '@/types/auditLog';
 
 const PAGE_LIMIT = 25;
 
+// Human-readable labels for the raw backend keys/values that show up in
+// AuditLog.Details (app/models/audit_log.py) - previously these were
+// printed verbatim ("leg: pickup", "reason: no_eligible_employee_after_
+// all_rounds"), which is backend jargon an admin has no reason to know.
+// "leg" specifically means which delivery/pickup/return trip an order's
+// broadcast was for - "Trip" reads as plain English instead.
+const _DETAIL_KEY_LABELS: Record<string, string> = {
+  leg: 'Trip',
+  reason: 'Reason',
+  employee_id: 'Delivery staff',
+  tailor_id: 'Tailor',
+  customer_id: 'Customer',
+  is_reassign: 'Reassignment',
+  cancelled_from_stage: 'Order stage when cancelled',
+};
+
+const _DETAIL_VALUE_LABELS: Record<string, string> = {
+  // leg values
+  pickup: 'Pickup from customer',
+  delivery: 'Delivery to customer',
+  return: 'Return to customer',
+  repair_pickup: 'Repair pickup',
+  repair_delivery: 'Repair delivery',
+  tailor: 'Tailor assignment',
+  // reason values
+  no_eligible_employee_after_all_rounds: 'No delivery staff accepted',
+  no_eligible_tailor_after_all_rounds: 'No tailor accepted',
+  cancelled_with_custody: 'Cancelled while item was with us',
+  deadline_reminder: 'Delivery deadline reminder',
+  order_overdue_escalation: 'Order overdue',
+  issue_reported: 'Issue reported',
+};
+
+function _formatDetailValue(value: unknown): string {
+  if (typeof value === 'string' && value in _DETAIL_VALUE_LABELS) return _DETAIL_VALUE_LABELS[value];
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (typeof value === 'object' && value !== null) return JSON.stringify(value);
+  return String(value);
+}
+
 // AuditLog.Details is a JSON column (app/models/audit_log.py) - most
 // callers store a plain string, but several pass structured objects (e.g.
 // {leg: "pickup", reason: "..."}), which React cannot render directly.
@@ -22,9 +62,12 @@ function formatAuditDetails(details: unknown): string {
     // {"leg":"pickup","reason":"no tailors nearby"} blob was unreadable
     // wedged into 3 lines of body text; one key: value pair per line at
     // least lets an admin actually scan a broadcast/escalation payload.
+    // Both the key and, where known, the value are translated to plain
+    // English - an unrecognized key/value falls back to showing the raw
+    // string rather than hiding it, so nothing silently disappears.
     const obj = details as Record<string, unknown>;
     return Object.entries(obj)
-      .map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : String(v)}`)
+      .map(([k, v]) => `${_DETAIL_KEY_LABELS[k] ?? k}: ${_formatDetailValue(v)}`)
       .join('\n');
   } catch {
     return String(details);

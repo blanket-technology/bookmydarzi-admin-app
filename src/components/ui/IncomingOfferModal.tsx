@@ -123,9 +123,8 @@ export const IncomingOfferModal = () => {
   const items = resolvedOffer?.items;
   const expiresAt = resolvedOffer?.expires_at ?? offer?.expiresAt;
   const notifiedAt = resolvedOffer?.notified_at;
-  const broadcastRound = resolvedOffer?.broadcast_round ?? offer?.broadcastRound;
   // Only on the resolved list-endpoint data - the raw WS payload never
-  // carries it (same reasoning as expiresAt/broadcastRound above).
+  // carries it (same reasoning as expiresAt above).
   const rateAmount = resolvedOffer?.rate_amount;
 
   const acceptPickup = useAcceptPickupBroadcastMutation();
@@ -215,8 +214,17 @@ export const IncomingOfferModal = () => {
       pickup.location ||
       null
     : null;
+  // Bug fix: for repair_pickup, `drop` is the TAILOR the garment is going
+  // to (RepairPickupDropInfo - only `location`, a plain string, no
+  // address_line_1/city/pincode fields at all), not a customer address -
+  // this used to always build dropLine from the customer-address fields
+  // only, so a repair-pickup offer's drop-off line was always empty
+  // ("address not available") even though the tailor's location string
+  // was right there on the object.
   const dropLine = drop
-    ? [drop.address_line_1, drop.address_line_2, drop.city, drop.pincode].filter(Boolean).join(', ')
+    ? [drop.address_line_1, drop.address_line_2, drop.city, drop.pincode].filter(Boolean).join(', ') ||
+      drop.location ||
+      null
     : null;
 
   const titleKey =
@@ -363,10 +371,16 @@ export const IncomingOfferModal = () => {
                   <LocationRow
                     icon="location-outline"
                     iconColor={colors.error}
-                    label={t('deliveries.dropCustomer')}
+                    // Bug fix: for repair_pickup, the drop-off is the
+                    // TAILOR the garment is going to, not the customer -
+                    // this used to always say "Drop — customer" and read
+                    // drop.full_name/drop.mobile, neither of which exist
+                    // on the tailor-shaped drop object, so the rider saw
+                    // the wrong label with a blank name.
+                    label={offer.kind === 'repair_pickup' ? t('repairPickups.dropTailor') : t('deliveries.dropCustomer')}
                     addressLine={dropLine || t('pickups.addressNotAvailable')}
-                    personName={drop.full_name}
-                    mobile={drop.mobile}
+                    personName={offer.kind === 'repair_pickup' ? drop.tailor_name : drop.full_name}
+                    mobile={offer.kind === 'repair_pickup' ? drop.tailor_mobile : drop.mobile}
                     distanceKm={dropDistanceKm}
                     onPress={undefined}
                     colors={colors}
@@ -385,11 +399,10 @@ export const IncomingOfferModal = () => {
             </View>
           ) : null}
 
-          {broadcastRound ? (
-            <Text className="text-xs mt-3" style={{ color: colors.textMuted }}>
-              {t('broadcastMonitor.round', { round: broadcastRound })}
-            </Text>
-          ) : null}
+          {/* "Round N" is meaningful to an admin monitoring the broadcast
+              system, but not to the rider deciding whether to accept this
+              job - removed from this staff-facing modal, kept only on the
+              admin Broadcast Monitor. */}
         </ScrollView>
 
         <View

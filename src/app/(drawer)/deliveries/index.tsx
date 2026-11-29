@@ -85,13 +85,10 @@ const OfferCard = ({
               </Text>
             </View>
           ) : null}
-          {offer.broadcast_round ? (
-            <View className="px-2.5 py-1 rounded-full" style={{ backgroundColor: colors.surface }}>
-              <Text className="text-xs font-semibold" style={{ color: colors.textSecondary }}>
-                {t('broadcastMonitor.round', { round: offer.broadcast_round })}
-              </Text>
-            </View>
-          ) : null}
+          {/* "Round N" is meaningful to an admin monitoring the broadcast
+              system, but not to the rider deciding whether to accept this
+              job - removed from this staff-facing card, kept only on the
+              admin Broadcast Monitor. */}
         </View>
       </View>
 

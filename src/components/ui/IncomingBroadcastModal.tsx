@@ -159,11 +159,10 @@ export const IncomingBroadcastModal = () => {
               </View>
             </>
           ) : null}
-          {offer?.broadcast_round ? (
-            <Text className="text-xs mt-2" style={{ color: colors.textMuted }}>
-              {t('broadcastMonitor.round', { round: offer.broadcast_round })}
-            </Text>
-          ) : null}
+          {/* "Round N" is meaningful to an admin monitoring the broadcast
+              system, but not to the tailor deciding whether to accept this
+              order - removed from this staff-facing modal, kept only on the
+              admin Broadcast Monitor. */}
           {queue.length > 1 ? (
             <Text className="text-xs mt-1" style={{ color: colors.textMuted }}>
               {t('pickups.moreOffersWaiting', { count: queue.length - 1 })}

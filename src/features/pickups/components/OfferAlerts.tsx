@@ -44,7 +44,7 @@ export const OfferAlerts = () => {
   // first observation per query - initial load isn't a "new" offer).
   useEffect(() => {
     if (prevTailor.current !== null && tailorCount > prevTailor.current) {
-      toast.info('New order offer nearby — tap Broadcasts to accept');
+      toast.info('New order offer nearby — tap New Orders to accept');
     }
     prevTailor.current = tailorCount;
   }, [tailorCount]);

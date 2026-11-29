@@ -62,7 +62,7 @@ export function MarkBridgePaidSheet({ payout, onClose }: { payout: BridgePayout;
           </Text>
         </View>
         <View className="flex-row justify-between mb-1.5">
-          <Text className="text-sm" style={{ color: colors.textSecondary }}>Leg</Text>
+          <Text className="text-sm" style={{ color: colors.textSecondary }}>Trip type</Text>
           <Text className="text-sm font-semibold" style={{ color: colors.text }}>
             {LEG_TYPE_LABELS[payout.leg_type]}
           </Text>
