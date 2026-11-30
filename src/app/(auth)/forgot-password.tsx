@@ -104,13 +104,21 @@ export default function ForgotPasswordScreen() {
       style={{ flex: 1 }}
     >
       <LinearGradient colors={['#FDFBF7', '#FAF3E4', '#F5E6C0']} style={{ flex: 1 }}>
+        {/* Bug fix: justifyContent: 'center' here fought the keyboard-open
+            scroll, same root cause as login.tsx's identical fix - a
+            vertically centered flex child doesn't reveal itself by
+            scrolling, so the focused field stayed under the keyboard
+            instead of the view scrolling up. Removed; this screen's back
+            button already anchors it near the top, so no centering
+            replacement is needed the way login.tsx/login-otp-
+            verification.tsx need a minHeight-based one. */}
         <ScrollView
           contentContainerStyle={{
             flexGrow: 1,
             paddingTop: insets.top + 16,
             paddingBottom: insets.bottom + 24,
-            justifyContent: 'center',
           }}
+          keyboardShouldPersistTaps="handled"
         >
           <Pressable onPress={() => router.back()} hitSlop={8} style={{ paddingHorizontal: 24, marginBottom: 16 }}>
             <Ionicons name="arrow-back" size={24} color="#7D622A" />

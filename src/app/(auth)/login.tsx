@@ -215,7 +215,25 @@ export default function LoginScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View style={{ paddingHorizontal: 24, flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          {/* Bug fix: justifyContent: 'center' here (combined with flex: 1
+              inside a flexGrow ScrollView content container) actively
+              fought the keyboard-open scroll - a vertically centered flex
+              child doesn't reveal itself by scrolling the way content
+              anchored to the top does, so once the keyboard opened and
+              shrank the visible area, the email/password fields stayed
+              exactly where they were (now under the keyboard) instead of
+              the view scrolling up to keep the focused field visible.
+              minHeight (not flex + justifyContent) keeps the same visual
+              centering when the content is short enough to fit, without
+              preventing the ScrollView from doing its job once it isn't. */}
+          <View
+            style={{
+              paddingHorizontal: 24,
+              minHeight: '100%',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
             <View style={{ width: '100%', maxWidth: 440 }}>
               <View style={{ alignItems: 'center', marginBottom: 36 }}>
                 <View

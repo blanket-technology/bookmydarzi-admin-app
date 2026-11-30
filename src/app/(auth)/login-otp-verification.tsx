@@ -133,7 +133,20 @@ export default function LoginOtpVerificationScreen() {
             <Ionicons name="arrow-back" size={22} color="#7D622A" />
           </Pressable>
 
-          <View style={{ paddingHorizontal: 24, flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          {/* Bug fix: justifyContent: 'center' + flex: 1 here fought the
+              keyboard-open scroll, same root cause as login.tsx's
+              identical fix - see that file's comment for the full
+              explanation. minHeight keeps the same centered look when the
+              content fits, without blocking the ScrollView from revealing
+              a focused field once the keyboard is open. */}
+          <View
+            style={{
+              paddingHorizontal: 24,
+              minHeight: '100%',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
             <View style={{ width: '100%', maxWidth: 440 }}>
               <View style={{ alignItems: 'center', marginBottom: 32, marginTop: 36 }}>
                 <View
