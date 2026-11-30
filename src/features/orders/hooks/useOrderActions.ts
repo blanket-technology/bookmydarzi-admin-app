@@ -55,6 +55,20 @@ interface UseOrderActionsArgs {
     | 'delivery_employee_id'
   > | null
     | undefined;
+  /**
+   * Called after a direct (one-tap) action's mutation settles, success or
+   * failure. Each mutation already invalidates the relevant queries itself
+   * (see useOrders.ts's useEmployeeActionMutation) - invalidateQueries only
+   * refetches queries React Query currently considers ACTIVE, which this
+   * screen's own useOrder(id) call almost always is while it's the one the
+   * action fired from. This is a belt-and-suspenders guarantee on top of
+   * that, not a replacement for it: a caller passing its own refetch here
+   * means the screen that just fired the action is NEVER left showing a
+   * stale status, regardless of any invalidation-matching subtlety (e.g. a
+   * query briefly inactive mid-navigation-transition at the exact moment
+   * the mutation settles).
+   */
+  onActionSettled?: () => void;
 }
 
 interface UseOrderActionsResult {
@@ -71,7 +85,7 @@ interface UseOrderActionsResult {
  * actions an order screen renders, wiring each one to its mutation. All
  * "should this button exist" decisions live in orderRules.ts, not here.
  */
-export function useOrderActions({ role, userId, order }: UseOrderActionsArgs): UseOrderActionsResult {
+export function useOrderActions({ role, userId, order, onActionSettled }: UseOrderActionsArgs): UseOrderActionsResult {
   const { t } = useAppLanguage();
   const acceptMutation = useAcceptOrderMutation();
   const rejectMutation = useRejectOrderMutation();
@@ -122,16 +136,27 @@ export function useOrderActions({ role, userId, order }: UseOrderActionsArgs): U
 
     // Direct (one-tap) actions. Anything that needs input opens a sheet in the
     // screen, which then calls the mutation itself.
+    //
+    // Bug fix: onSettled: onActionSettled below is a belt-and-suspenders
+    // refetch on top of each mutation's own cache invalidation (see
+    // UseOrderActionsArgs.onActionSettled's docstring) - reported symptom
+    // was a staff member tapping "Hand to tailor" and the screen still
+    // showing the pre-action status/hint afterward. Every invalidation
+    // path traced out as structurally correct, but this closes the gap
+    // regardless of any invalidation-matching subtlety, by having the
+    // screen that actually fired the action explicitly refetch itself
+    // once the mutation settles, rather than depending entirely on cache
+    // invalidation picking up the right active query.
     const run: Partial<Record<OrderActionId, () => void>> = {
-      accept: () => acceptMutation.mutate({ orderId, payload: undefined }),
-      confirm_pickup: () => confirmPickupMutation.mutate({ orderId, payload: undefined }),
-      hand_to_tailor: () => handToTailorMutation.mutate({ orderId, payload: undefined }),
-      complete: () => completeMutation.mutate({ orderId, payload: undefined }),
-      complete_repair: () => completeRepairMutation.mutate({ orderId: String(orderId) }),
-      stitching_started: () => stitching.mutate({ orderId, payload: { status: 'stitching_started' } }),
-      in_progress: () => stitching.mutate({ orderId, payload: { status: 'in_progress' } }),
-      final_check: () => stitching.mutate({ orderId, payload: { status: 'final_check' } }),
-      ready_for_dispatch: () => stitching.mutate({ orderId, payload: { status: 'ready_for_dispatch' } }),
+      accept: () => acceptMutation.mutate({ orderId, payload: undefined }, { onSettled: onActionSettled }),
+      confirm_pickup: () => confirmPickupMutation.mutate({ orderId, payload: undefined }, { onSettled: onActionSettled }),
+      hand_to_tailor: () => handToTailorMutation.mutate({ orderId, payload: undefined }, { onSettled: onActionSettled }),
+      complete: () => completeMutation.mutate({ orderId, payload: undefined }, { onSettled: onActionSettled }),
+      complete_repair: () => completeRepairMutation.mutate({ orderId: String(orderId) }, { onSettled: onActionSettled }),
+      stitching_started: () => stitching.mutate({ orderId, payload: { status: 'stitching_started' } }, { onSettled: onActionSettled }),
+      in_progress: () => stitching.mutate({ orderId, payload: { status: 'in_progress' } }, { onSettled: onActionSettled }),
+      final_check: () => stitching.mutate({ orderId, payload: { status: 'final_check' } }, { onSettled: onActionSettled }),
+      ready_for_dispatch: () => stitching.mutate({ orderId, payload: { status: 'ready_for_dispatch' } }, { onSettled: onActionSettled }),
     };
 
     const actions: OrderAction[] = rules.actions.map((rule) => ({
@@ -158,6 +183,7 @@ export function useOrderActions({ role, userId, order }: UseOrderActionsArgs): U
     userId,
     isTailor,
     t,
+    onActionSettled,
     acceptMutation.isPending,
     rejectMutation.isPending,
     schedulePickupMutation.isPending,

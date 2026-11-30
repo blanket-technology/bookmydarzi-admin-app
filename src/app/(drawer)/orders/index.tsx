@@ -54,7 +54,15 @@ export default function OrdersScreen() {
   // silently do nothing for a tailor (or, for the Tailor filter
   // specifically, trigger a call to the admin-only GET /admin/tailors and
   // likely 403).
-  const showAdminFilters = !isTailorRole;
+  // Bug fix: this was `!isTailorRole`, which left EMPLOYEE in as "true" too
+  // (only ever excluded tailor) - payment-status and filter-by-tailor are
+  // genuinely admin-only concepts (an employee has no reason to filter
+  // orders by which tailor is assigned; they only care about their own
+  // pickup/delivery legs), and showing this section triggered
+  // OrdersFilterSheet's useTailors(undefined, visible && showAdminFilters)
+  // call, which hits admin-only GET /admin/tailors - a guaranteed 403 for
+  // an employee account, logged as a hard error on every filter-sheet open.
+  const showAdminFilters = !isTailorRole && !isEmployeeRole;
   // Optional deep-link filter: dashboard KPI cards navigate here with
   // ?status=<order_status> so each card lands on a pre-filtered list instead
   // of the same unfiltered Orders screen. Only `status` is honored to keep the

@@ -228,7 +228,17 @@ export default function OrderDetailsScreen() {
     showBroadcastMonitor,
   );
 
-  const { actions, canEditMeasurements, canAddAddons } = useOrderActions({ role, userId: user?.id, order });
+  const { actions, canEditMeasurements, canAddAddons } = useOrderActions({
+    role,
+    userId: user?.id,
+    order,
+    // Bug fix: see useOrderActions.ts's onActionSettled docstring - a
+    // direct guarantee that THIS screen refetches once any one-tap action
+    // (accept/confirm_pickup/hand_to_tailor/complete/stitching updates/...)
+    // settles, rather than depending entirely on each mutation's own cache
+    // invalidation to pick up this screen's active query.
+    onActionSettled: () => { void refetch(); },
+  });
   // Field roles (tailor / bridge) get their next step pinned to the bottom of the
   // screen; admins keep the full inline action list.
   const pinnedAction =

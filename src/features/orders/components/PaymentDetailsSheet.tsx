@@ -202,7 +202,25 @@ export const PaymentDetailsSheet = ({
         ) : (() => {
           const paymentId = payment.TransactionId ?? undefined;
           const gatewayOrderId = payment.razorpay_order_id ?? undefined;
-          const isCod = typeof paymentId === 'string' && paymentId.startsWith('COD-');
+          // Bug fix: isCod used to be derived from TransactionId starting
+          // with "COD-" - but that marker is only written by
+          // collect_cod_payment() at actual delivery/collection time
+          // (cod_service.py). For the entire rest of a COD order's
+          // lifecycle (placed, tailor assigned, stitching, pickup... -
+          // i.e. almost always, since most orders are still in progress)
+          // the payment row has Status="initiated" and NO TransactionId
+          // at all, which is indistinguishable from this exact check's
+          // idea of "stalled Razorpay checkout" - so every in-progress
+          // COD order showed "Checkout was never completed" to staff,
+          // even though no Razorpay checkout was ever started.
+          // PaymentType (booking|balance|cod) is known from the moment
+          // the payment row is created and is the actual "is this COD"
+          // signal, same fix already applied on web's PaymentDetailModal
+          // - falls back to the TransactionId prefix only for any row
+          // from before PaymentType existed on this response.
+          const isCod = payment.PaymentType
+            ? payment.PaymentType === 'cod'
+            : typeof paymentId === 'string' && paymentId.startsWith('COD-');
           const isStalledCheckout = !isCod && payment.Status?.toLowerCase() === 'initiated' && !paymentId;
           return (
           <>

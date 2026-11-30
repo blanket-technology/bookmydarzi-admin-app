@@ -19,12 +19,21 @@ interface OrdersFilterSheetProps {
   onClose: () => void;
   filters: OrdersFilters;
   onApply: (filters: OrdersFilters) => void;
-  /** Payment-status/Tailor/Date-range are admin+employee concepts - a tailor
-   * only ever queries GET /orders/my-orders, which doesn't accept any of
-   * them (see useOrders.ts), and the Tailor section specifically would
-   * otherwise call the admin-only GET /admin/tailors for a tailor caller.
-   * Defaults true so every existing (admin/employee) call site keeps its
-   * current behavior unless it opts out. */
+  /** Payment-status and filter-by-tailor are ADMIN-ONLY concepts - a
+   * tailor only ever queries GET /orders/my-orders, which doesn't accept
+   * either (see useOrders.ts), and an employee has no reason to filter by
+   * which tailor is assigned (they only care about their own pickup/
+   * delivery legs). The Tailor section specifically calls the admin-only
+   * GET /admin/tailors, which 403s for both tailor AND employee callers.
+   *
+   * Bug fix: the one real call site (orders/index.tsx) used to compute
+   * this as `!isTailorRole`, which left employee in as true (only ever
+   * excluded tailor) - every employee who opened the filter sheet
+   * triggered a guaranteed 403 against /admin/tailors. Defaults true here
+   * only because this prop existed before that bug was understood;
+   * ANY new caller must explicitly pass `isAdminRole` (not `!isTailorRole`
+   * and not "the default"), never rely on this default for a
+   * non-admin-only screen. */
   showAdminFilters?: boolean;
 }
 
