@@ -222,6 +222,7 @@ export default function ApplicationsScreen() {
             data={applications}
             keyExtractor={(item) => String(item.id)}
             renderItem={renderItem}
+            keyboardShouldPersistTaps="handled"
             refreshControl={
               <RefreshControl
                 refreshing={isRefetching}

@@ -186,9 +186,24 @@ export default function CashBalanceScreen() {
           </Pressable>
         </View>
 
+        {/* Bug fix: neither branch below used to check isError at all - a
+            failed request rendered identically to the genuine "nothing
+            owed"/"no settlements yet" EmptyState, actively misleading a
+            Bridge/cash-handling staff member into believing there's
+            nothing pending when the real problem is the request failed.
+            Checked first, before the loading/empty branches, same
+            pattern every other list screen in the app already uses. */}
         {tab === 'unsettled' ? (
           ledgerQuery.isLoading ? (
             <SkeletonList count={4} />
+          ) : ledgerQuery.isError ? (
+            <EmptyState
+              icon="alert-circle-outline"
+              title="Couldn't load this"
+              description="Something went wrong loading your unsettled cash. Pull down to try again."
+              actionLabel="Retry"
+              onAction={() => { void ledgerQuery.refetch(); }}
+            />
           ) : ledger.length === 0 ? (
             <EmptyState icon="checkmark-circle-outline" title="Nothing unsettled" description="Every collection you've made has been settled." />
           ) : (
@@ -201,6 +216,14 @@ export default function CashBalanceScreen() {
           )
         ) : settlementsQuery.isLoading ? (
           <SkeletonList count={4} />
+        ) : settlementsQuery.isError ? (
+          <EmptyState
+            icon="alert-circle-outline"
+            title="Couldn't load this"
+            description="Something went wrong loading your settlements. Pull down to try again."
+            actionLabel="Retry"
+            onAction={() => { void settlementsQuery.refetch(); }}
+          />
         ) : settlements.length === 0 ? (
           <EmptyState icon="document-text-outline" title="No settlements yet" description="Submit a settlement once you've deposited cash or transferred it to the company." />
         ) : (

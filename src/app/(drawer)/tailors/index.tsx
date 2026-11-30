@@ -105,16 +105,16 @@ export default function TailorsScreen() {
       <View className="flex-row items-center">
         <Avatar name={item.full_name} size={52} />
         <View className="ml-3 flex-1">
-          <Text className="font-bold text-base" style={{ color: colors.text }}>
+          <Text className="font-bold text-base" numberOfLines={1} style={{ color: colors.text }}>
             {item.full_name ?? 'Tailor'}
           </Text>
-          <Text className="text-xs mt-0.5" style={{ color: colors.primary }}>
+          <Text className="text-xs mt-0.5" numberOfLines={1} style={{ color: colors.primary }}>
             ID: {item.tailor_id}
           </Text>
-          <Text className="text-sm mt-0.5" style={{ color: colors.textSecondary }}>
+          <Text className="text-sm mt-0.5" numberOfLines={1} style={{ color: colors.textSecondary }}>
             {item.email ?? '—'} · {item.mobile ?? '—'}
           </Text>
-          <Text className="text-sm mt-0.5" style={{ color: colors.textMuted }}>
+          <Text className="text-sm mt-0.5" numberOfLines={1} style={{ color: colors.textMuted }}>
             {item.specialization ?? 'General Tailoring'}
           </Text>
         </View>
@@ -199,6 +199,7 @@ export default function TailorsScreen() {
                 data={tailors}
                 keyExtractor={(item) => item.tailor_id}
                 renderItem={renderItem}
+                keyboardShouldPersistTaps="handled"
                 refreshControl={
                   <RefreshControl
                     refreshing={isRefetching}

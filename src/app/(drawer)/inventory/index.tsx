@@ -147,6 +147,7 @@ export default function InventoryScreen() {
             keyExtractor={(item) => String(item.Id)}
             renderItem={renderItem}
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
             refreshControl={
               <RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor={colors.primary} />
             }

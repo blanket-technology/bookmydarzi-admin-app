@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { ScrollView, Switch, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Switch, Text, View } from 'react-native';
 import { Badge, BottomSheet, Button, ConfirmModal, DateField, EmptyState, Header, Input, Loader, Pressable } from '@/components/ui';
 import {
   useCreateOfferMutation,
@@ -53,7 +53,7 @@ const EMPTY_FORM = {
 export default function OffersScreen() {
   const { colors } = useTheme();
   const { contentMaxWidth } = useResponsive();
-  const { data, isLoading, isError, error, refetch } = useOffers();
+  const { data, isLoading, isError, isRefetching, error, refetch } = useOffers();
   const uploadImageMutation = useUploadOfferImageMutation();
   const createMutation = useCreateOfferMutation();
   const updateMutation = useUpdateOfferMutation();
@@ -190,7 +190,10 @@ export default function OffersScreen() {
         ) : offers.length === 0 ? (
           <EmptyState icon="pricetag-outline" title="No offers yet" />
         ) : (
-          <ScrollView showsVerticalScrollIndicator={false}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} />}
+          >
             {offers.map((item) => (
               <Pressable
                 key={item.Id}

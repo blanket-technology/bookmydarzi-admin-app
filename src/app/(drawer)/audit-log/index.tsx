@@ -212,7 +212,7 @@ export default function AuditLogScreen() {
             onAction={activeFilterCount > 0 || search ? clearFilters : undefined}
           />
         ) : (
-          <ScrollView showsVerticalScrollIndicator={false} style={{ opacity: isFetching ? 0.6 : 1 }}>
+          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ opacity: isFetching ? 0.6 : 1 }}>
             {visibleItems.map((item) => (
               <AuditLogCard key={item.id} item={item} />
             ))}

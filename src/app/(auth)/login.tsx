@@ -338,7 +338,7 @@ export default function LoginScreen() {
                   <Pressable
                     onPress={toggleRememberMe}
                     style={{ flexDirection: 'row', alignItems: 'center' }}
-                    hitSlop={6}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   >
                     <View
                       style={{

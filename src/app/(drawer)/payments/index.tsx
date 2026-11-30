@@ -221,6 +221,7 @@ export default function PaymentsScreen() {
             data={orders}
             keyExtractor={(item) => item.order_id}
             renderItem={renderItem}
+            keyboardShouldPersistTaps="handled"
             refreshControl={
               <RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor={colors.primary} />
             }

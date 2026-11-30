@@ -67,13 +67,13 @@ export default function CustomersScreen() {
     >
       <Avatar name={item.full_name ?? item.email} size={48} />
       <View className="ml-3 flex-1">
-        <Text className="font-bold" style={{ color: colors.text }}>
+        <Text className="font-bold" numberOfLines={1} style={{ color: colors.text }}>
           {item.full_name ?? 'Customer'}
         </Text>
-        <Text className="text-sm mt-0.5" style={{ color: colors.textSecondary }}>
+        <Text className="text-sm mt-0.5" numberOfLines={1} style={{ color: colors.textSecondary }}>
           {item.email ?? item.mobile}
         </Text>
-        <Text className="text-xs mt-1" style={{ color: colors.textMuted }}>
+        <Text className="text-xs mt-1" numberOfLines={1} style={{ color: colors.textMuted }}>
           {item.signup_city || item.signup_state
             ? `${[item.signup_city, item.signup_state].filter(Boolean).join(', ')} · `
             : ''}
@@ -138,6 +138,7 @@ export default function CustomersScreen() {
             data={users}
             keyExtractor={(item) => item.id}
             renderItem={renderItem}
+            keyboardShouldPersistTaps="handled"
             refreshControl={
               <RefreshControl
                 refreshing={isRefetching}

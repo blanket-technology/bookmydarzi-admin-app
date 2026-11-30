@@ -59,8 +59,19 @@ const fireHaptic = (style: HapticStyle) => {
 // iOS/Android's own system controls do on every tap. Every tappable surface
 // in the app (buttons, rows, cards, icons) should use this instead of the
 // raw react-native Pressable.
+// Bug fix: this had no default hitSlop at all, so every call site had to
+// remember to add its own - several didn't, leaving small icon-only
+// buttons (close/remove/back) with a hit area no bigger than their visual
+// icon size, well under the ~40-44dp tap-target guideline. A small
+// default here raises the floor for every tappable surface in the app at
+// once; a caller with a genuinely large surface (a full-width button, a
+// list row) is unaffected since hitSlop only ever grows beyond the
+// element's own bounds, and a caller that already set its own hitSlop
+// still wins via the prop spread below.
+const DEFAULT_HIT_SLOP = { top: 6, bottom: 6, left: 6, right: 6 };
+
 export const Pressable = forwardRef<HostInstance, PressableProps>(
-  ({ pressScale = 0.97, haptic = 'light', onPressIn, onPressOut, style, disabled, ...props }, ref) => {
+  ({ pressScale = 0.97, haptic = 'light', onPressIn, onPressOut, style, disabled, hitSlop, ...props }, ref) => {
     const scale = useSharedValue(1);
 
     const animatedStyle = useAnimatedStyle(() => ({
@@ -100,6 +111,7 @@ export const Pressable = forwardRef<HostInstance, PressableProps>(
         disabled={disabled}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
+        hitSlop={hitSlop ?? DEFAULT_HIT_SLOP}
         style={[animatedStyle, typeof style === 'function' ? undefined : style]}
         {...props}
       />

@@ -181,6 +181,7 @@ function ConversationsTab() {
             keyExtractor={(item) => item.uuid}
             renderItem={renderItem}
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
             refreshControl={
               <RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor={colors.primary} />
             }
@@ -338,6 +339,7 @@ function TicketsTab() {
             data={tickets}
             keyExtractor={(item) => item.id}
             renderItem={renderItem}
+            keyboardShouldPersistTaps="handled"
             refreshControl={
               <RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor={colors.primary} />
             }

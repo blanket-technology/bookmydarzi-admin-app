@@ -42,13 +42,13 @@ export default function EmployeesScreen() {
       <View className="flex-row items-center">
         <Avatar name={item.full_name ?? item.email} size={48} />
         <View className="ml-3 flex-1">
-          <Text className="font-bold" style={{ color: colors.text }}>
+          <Text className="font-bold" numberOfLines={1} style={{ color: colors.text }}>
             {item.full_name ?? 'Staff'}
           </Text>
-          <Text className="text-sm" style={{ color: colors.textSecondary }}>
+          <Text className="text-sm" numberOfLines={1} style={{ color: colors.textSecondary }}>
             {item.email}
           </Text>
-          <Text className="text-sm mt-0.5" style={{ color: colors.textMuted }}>
+          <Text className="text-sm mt-0.5" numberOfLines={1} style={{ color: colors.textMuted }}>
             {item.mobile ?? '—'} · {formatDate(item.created_at)}
           </Text>
         </View>
@@ -108,6 +108,7 @@ export default function EmployeesScreen() {
             data={staff}
             keyExtractor={(item) => item.id}
             renderItem={renderItem}
+            keyboardShouldPersistTaps="handled"
             refreshControl={
               <RefreshControl
                 refreshing={isRefetching}

@@ -36,6 +36,12 @@ export default function CashSettlementsScreen() {
   const balances: AdminCashBalanceSummary[] = balancesQuery.data ?? [];
   const loading = tab === 'pending' ? pendingQuery.isLoading : tab === 'history' ? historyQuery.isLoading : balancesQuery.isLoading;
   const refreshing = tab === 'pending' ? pendingQuery.isRefetching : tab === 'history' ? historyQuery.isRefetching : balancesQuery.isRefetching;
+  // Bug fix: nothing on this screen ever checked isError - a failed
+  // request rendered identically to the genuine "all settled"/"nothing to
+  // review" EmptyState, misleading admin reviewing cash settlements into
+  // thinking there's nothing outstanding when the real problem is the
+  // request failed. Same pattern as every other list screen in the app.
+  const isError = tab === 'pending' ? pendingQuery.isError : tab === 'history' ? historyQuery.isError : balancesQuery.isError;
   const onRefresh = () => {
     if (tab === 'pending') pendingQuery.refetch();
     else if (tab === 'history') historyQuery.refetch();
@@ -143,6 +149,14 @@ export default function CashSettlementsScreen() {
 
         {loading ? (
           <SkeletonList count={4} />
+        ) : isError ? (
+          <EmptyState
+            icon="alert-circle-outline"
+            title="Couldn't load this"
+            description="Something went wrong loading this. Pull down to try again."
+            actionLabel="Retry"
+            onAction={onRefresh}
+          />
         ) : tab === 'balances' ? (
           balances.length === 0 ? (
             <EmptyState icon="checkmark-circle-outline" title="All settled" description="No employee currently holds unsettled cash." />

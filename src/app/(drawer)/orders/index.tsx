@@ -327,6 +327,7 @@ export default function OrdersScreen() {
             keyExtractor={(item) => item.order_id}
             renderItem={renderItem}
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
             refreshControl={
               <RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} tintColor={colors.primary} />
             }

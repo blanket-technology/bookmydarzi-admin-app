@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { ScrollView, Switch, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Switch, Text, View } from 'react-native';
 import { Badge, BottomSheet, Button, Card, ConfirmModal, EmptyState, Header, Input, Loader, Pressable } from '@/components/ui';
 import {
   useCreateLookbookItemMutation,
@@ -22,7 +22,7 @@ const EMPTY_FORM = { title: '', image_url: '', category_tag: 'general', caption:
 export default function LookbookScreen() {
   const { colors } = useTheme();
   const { contentMaxWidth } = useResponsive();
-  const { data, isLoading, isError, error, refetch } = useLookbookAdmin();
+  const { data, isLoading, isError, isRefetching, error, refetch } = useLookbookAdmin();
   const uploadImageMutation = useUploadLookbookImageMutation();
   const createMutation = useCreateLookbookItemMutation();
   const updateMutation = useUpdateLookbookItemMutation();
@@ -129,7 +129,10 @@ export default function LookbookScreen() {
         ) : items.length === 0 ? (
           <EmptyState icon="images-outline" title="No lookbook items yet" />
         ) : (
-          <ScrollView showsVerticalScrollIndicator={false}>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} />}
+          >
             <View className="flex-row flex-wrap" style={{ gap: 12 }}>
               {items.map((item) => (
                 <Pressable
