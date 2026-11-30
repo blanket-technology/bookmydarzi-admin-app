@@ -215,25 +215,24 @@ export default function LoginScreen() {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Bug fix: justifyContent: 'center' here (combined with flex: 1
-              inside a flexGrow ScrollView content container) actively
-              fought the keyboard-open scroll - a vertically centered flex
-              child doesn't reveal itself by scrolling the way content
-              anchored to the top does, so once the keyboard opened and
-              shrank the visible area, the email/password fields stayed
-              exactly where they were (now under the keyboard) instead of
-              the view scrolling up to keep the focused field visible.
-              minHeight (not flex + justifyContent) keeps the same visual
-              centering when the content is short enough to fit, without
-              preventing the ScrollView from doing its job once it isn't. */}
-          <View
-            style={{
-              paddingHorizontal: 24,
-              minHeight: '100%',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-          >
+          {/* Bug fix: this used to force vertical centering (flex: 1 +
+              justifyContent: 'center', then minHeight: '100%' +
+              justifyContent: 'center' in a later pass) - both versions
+              actively fight the platform's own keyboard-avoidance.
+              iOS's KeyboardAvoidingView (behavior="padding" above) and
+              the focused TextInput's own native "scroll me into view"
+              behavior both assume content is laid out top-down, not
+              artificially centered inside a tall box - centering means
+              the gap ABOVE the content has to shrink first before the
+              fields themselves move, which is the "I have to scroll
+              manually" symptom this was reported for. Anchoring content
+              near the top (alignItems/justifyContent removed entirely)
+              lets both platforms' native behavior move the focused field
+              above the keyboard automatically, with no manual scroll
+              needed - exactly what softwareKeyboardLayoutMode: "resize"
+              (app.json, Android) and KeyboardAvoidingView (iOS) are
+              already built to do, once nothing is fighting them. */}
+          <View style={{ paddingHorizontal: 24, alignItems: 'center' }}>
             <View style={{ width: '100%', maxWidth: 440 }}>
               <View style={{ alignItems: 'center', marginBottom: 36 }}>
                 <View
