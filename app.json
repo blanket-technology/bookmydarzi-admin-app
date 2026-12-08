@@ -23,6 +23,9 @@
       },
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "entitlements": {
+        "com.apple.developer.usernotifications.time-sensitive": true
       }
     },
     "android": {
@@ -60,7 +63,8 @@
       [
         "expo-notifications",
         {
-          "color": "#1aa3b0"
+          "color": "#1aa3b0",
+          "sounds": ["./assets/sounds/urgent_offer.wav"]
         }
       ],
       [

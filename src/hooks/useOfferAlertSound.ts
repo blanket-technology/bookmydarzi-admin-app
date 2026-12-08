@@ -9,10 +9,16 @@ import { AppState } from 'react-native';
 // or it's dismissed - never a single one-shot ding that's easy to miss
 // while the phone is in a pocket or the screen is off.
 //
-// REPLACE ../assets/sounds/new-offer.wav with a real alert tone before
-// shipping - this ships with a plain generated two-tone beep as a working
-// placeholder so the feature is fully wired and testable today.
-const ALERT_SOUND = require('../../assets/sounds/new-offer.wav');
+// Same file (urgent_offer.wav) is also bundled as a native OS notification
+// sound via app.json's expo-notifications plugin config and referenced by
+// the backend's push payload (push_provider.py) + the "urgent-job-offer"
+// Android channel (usePushRegistration.ts), so the alert sounds the same
+// whether the app is foregrounded (this hook) or backgrounded/killed (the
+// OS-level push) - previously only this foreground path had any sound at
+// all. Still a synthesized placeholder tone, not a licensed/produced
+// sound asset - swap the .wav file at assets/sounds/urgent_offer.wav for
+// a real one whenever that's ready; no code change needed on either side.
+const ALERT_SOUND = require('../../assets/sounds/urgent_offer.wav');
 
 let audioModeConfigured = false;
 async function ensureAudioMode() {

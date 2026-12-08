@@ -122,6 +122,29 @@ export const usePushRegistration = () => {
             vibrationPattern: [0, 250, 250, 250],
             lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
           });
+
+          // Dedicated channel for job-offer broadcasts specifically
+          // (channelId "urgent-job-offer", set by the backend's
+          // push_provider.py whenever Notification.Priority is "high"/
+          // "critical") - a distinct custom alert tone + a stronger,
+          // longer vibration pattern than routine notifications, so a
+          // tailor/Bridge partner's phone in their pocket reads
+          // unmistakably as "new job, respond now" rather than blending
+          // in with an order-status ping. Android channel settings
+          // (sound/vibration/importance) are fixed at creation time and
+          // the OS ignores later per-notification overrides for an
+          // existing channel - this is the one-time setup, matched by
+          // the backend's own "high"/"critical"-priority payload routing
+          // every broadcast-offer push through this exact channelId.
+          await Notifications.setNotificationChannelAsync('urgent-job-offer', {
+            name: 'Job offers',
+            description: 'New pickup, delivery, return and tailor job offers awaiting acceptance.',
+            importance: Notifications.AndroidImportance.MAX,
+            sound: 'urgent_offer.wav',
+            vibrationPattern: [0, 400, 200, 400, 200, 400],
+            lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+            bypassDnd: true,
+          });
         }
 
         const projectId = Constants.expoConfig?.extra?.eas?.projectId;
