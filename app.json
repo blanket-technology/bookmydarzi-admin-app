@@ -10,7 +10,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.bookmydarzi.admin",
-      "buildNumber": "16",
+      "buildNumber": "17",
       "infoPlist": {
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
@@ -23,9 +23,6 @@
       },
       "config": {
         "usesNonExemptEncryption": false
-      },
-      "entitlements": {
-        "com.apple.developer.usernotifications.time-sensitive": true
       }
     },
     "android": {
@@ -36,7 +33,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "package": "com.bookmydarzi.admin",
-      "versionCode": 7,
+      "versionCode": 8,
       "predictiveBackGestureEnabled": false,
       "softwareKeyboardLayoutMode": "resize",
       "permissions": [
@@ -64,7 +61,9 @@
         "expo-notifications",
         {
           "color": "#1aa3b0",
-          "sounds": ["./assets/sounds/urgent_offer.wav"]
+          "sounds": [
+            "./assets/sounds/urgent_offer.wav"
+          ]
         }
       ],
       [
