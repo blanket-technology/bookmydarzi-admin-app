@@ -98,7 +98,20 @@ export default function ServiceAreasScreen() {
           ) : undefined
         }
       />
-      <Tabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />
+      {/* Bug fix: Tabs renders a horizontal ScrollView with no explicit
+          height - sized fine when nested a level deeper (see tailors/[id].tsx
+          wrapping it in its own View inside scrollable content), but here it
+          sits as a direct sibling between Header and a flex-1 content View
+          inside this screen's own top-level flex-1 column, which has no
+          alignItems set (defaults to 'stretch'). With a flex-1 sibling below
+          it competing for space, RN's flexbox stretched the ScrollView's
+          cross-axis (height) to fill most of the remaining column instead of
+          sizing to its own content, rendering the pills as giant vertical
+          blocks. Wrapping it in a plain View (no flex) pins it to content
+          height, matching every other screen that uses this component. */}
+      <View>
+        <Tabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />
+      </View>
       <View className="px-5 flex-1 w-full self-center" style={{ maxWidth: contentMaxWidth }}>
         {activeTab === 'interests' ? (
           <ScrollView showsVerticalScrollIndicator={false} className="pt-4">

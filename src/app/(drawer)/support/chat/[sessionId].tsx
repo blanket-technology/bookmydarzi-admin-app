@@ -109,6 +109,24 @@ export default function ChatThreadScreen() {
     [queryClient],
   );
 
+  // Bug fix: the Support drawer badge counts sessions with status
+  // 'pending_human' (awaiting an agent) - it is keyed to ASSIGNMENT state,
+  // not read state, by design (an unassigned chat still needs someone to
+  // own it even after a second agent has glanced at it). Previously nothing
+  // ever assigned a pending_human session just from opening its thread, so
+  // the badge looked "stuck" to anyone who expected reading a chat to clear
+  // it the way a notification badge does. Auto-assigning to whichever agent
+  // opens the thread (the same action the existing "Assign to me" button
+  // already performs) makes opening a chat behave the way the bug report
+  // expects, without changing what the badge itself measures.
+  useEffect(() => {
+    if (!user?.id || !sessionDetail) return;
+    if (sessionDetail.status !== 'pending_human') return;
+    if (sessionDetail.assigned_agent_id) return;
+    assignMutation.mutate({ sessionUuid: sessionId, agentId: Number(user.id) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionDetail?.status, sessionDetail?.assigned_agent_id, user?.id, sessionId]);
+
   const handleSend = () => {
     const body = draft.trim();
     if (!body) return;

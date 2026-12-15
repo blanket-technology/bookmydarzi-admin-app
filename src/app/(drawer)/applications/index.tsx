@@ -174,6 +174,7 @@ export default function ApplicationsScreen() {
       <Header
         title="Applications"
         subtitle={`${data?.total ?? applications.length} tailor applications`}
+        showBack
       />
       <View className="px-5 flex-1 w-full self-center" style={{ maxWidth: contentMaxWidth }}>
         <SearchBar
